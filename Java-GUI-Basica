@@ -1,0 +1,88 @@
+package guiapp;
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class AppGUI extends JFrame {
+
+    private JTextField campoTexto;
+    private DefaultListModel<String> modeloLista;
+    private JList<String> listaDatos;
+    private JButton btnAgregar, btnLimpiar;
+
+    public AppGUI() {
+        // Configuración de la ventana principal
+        setTitle("Aplicación GUI Básica - Lista de Datos");
+        setSize(400, 300);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setLocationRelativeTo(null); // Centrar ventana
+
+        // Layout principal
+        setLayout(new BorderLayout(10, 10));
+
+        // Panel superior (entrada y botones)
+        JPanel panelSuperior = new JPanel(new FlowLayout());
+        JLabel etiqueta = new JLabel("Ingrese un dato:");
+        campoTexto = new JTextField(15);
+
+        btnAgregar = new JButton("Agregar");
+        btnLimpiar = new JButton("Limpiar");
+
+        panelSuperior.add(etiqueta);
+        panelSuperior.add(campoTexto);
+        panelSuperior.add(btnAgregar);
+        panelSuperior.add(btnLimpiar);
+
+        // Panel central (lista)
+        modeloLista = new DefaultListModel<>();
+        listaDatos = new JList<>(modeloLista);
+        JScrollPane scroll = new JScrollPane(listaDatos);
+
+        // Agregar componentes al frame
+        add(panelSuperior, BorderLayout.NORTH);
+        add(scroll, BorderLayout.CENTER);
+
+        // Eventos
+        btnAgregar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                String texto = campoTexto.getText().trim();
+                if (!texto.isEmpty()) {
+                    modeloLista.addElement(texto);
+                    campoTexto.setText("");
+                } else {
+                    JOptionPane.showMessageDialog(AppGUI.this,
+                            "El campo no puede estar vacío",
+                            "Error de entrada",
+                            JOptionPane.WARNING_MESSAGE);
+                }
+            }
+        });
+
+        btnLimpiar.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+                campoTexto.setText("");       // limpia campo de texto
+                modeloLista.clear();          // limpia lista completa
+            }
+        });
+
+        // Evento adicional: detectar selección en la lista
+        listaDatos.addListSelectionListener(event -> {
+            if (!event.getValueIsAdjusting()) {
+                String seleccionado = listaDatos.getSelectedValue();
+                if (seleccionado != null) {
+                    System.out.println("Seleccionado: " + seleccionado);
+                }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        // Correr aplicación
+        SwingUtilities.invokeLater(() -> {
+            new AppGUI().setVisible(true);
+        });
+    }
+}
